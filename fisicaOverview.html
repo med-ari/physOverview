@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Física PAES — El Terremoto</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0f1117;color:#f0f0f0;height:100vh;overflow:hidden}
+  .slide{display:none;height:100vh;padding:60px 80px;flex-direction:column;justify-content:center}
+  .slide.active{display:flex}
+
+  /* PORTADA */
+  #s0{background:#0f1117;align-items:center;text-align:center}
+  #s0 .big{font-size:52px;font-weight:700;color:#fff;line-height:1.1;margin-bottom:16px}
+  #s0 .sub{font-size:22px;color:#94a3b8;margin-bottom:8px}
+  #s0 .context{font-size:16px;color:#64748b;margin-top:32px;max-width:640px;line-height:1.6}
+  #s0 .tag{display:inline-block;background:#1e293b;border:1px solid #334155;border-radius:6px;padding:6px 16px;font-size:14px;color:#94a3b8;margin-top:24px}
+
+  /* SLIDES NORMALES */
+  .eje-bar{display:flex;align-items:center;gap:12px;margin-bottom:40px}
+  .eje-label{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:20px}
+  .eje-time{font-size:13px;color:#64748b}
+  h2{font-size:36px;font-weight:700;color:#fff;margin-bottom:28px;line-height:1.2}
+  .parts{display:grid;gap:16px}
+  .part{border-radius:10px;padding:18px 22px}
+  .part-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+  .part p{font-size:16px;line-height:1.6;color:#e2e8f0}
+  .part ul{padding-left:20px;margin-top:6px}
+  .part li{font-size:15px;line-height:1.7;color:#e2e8f0}
+
+  /* SLIDE RESPUESTAS */
+  .answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+  .ans-card{border-radius:10px;padding:16px 20px}
+  .ans-card h3{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+  .ans-card p,.ans-card li{font-size:14px;line-height:1.6}
+  .ans-card ul{padding-left:16px}
+
+  /* COLORES EJES */
+  .ondas .eje-label{background:#1e3a5f;color:#7dd3fc}
+  .ondas .part{background:#0c1e30}
+  .ondas .part-label{color:#38bdf8}
+  .ondas .ans-card{background:#0c1e30;border:1px solid #1e3a5f}
+  .ondas .ans-card h3{color:#38bdf8}
+
+  .mec .eje-label{background:#1a2e1a;color:#86efac}
+  .mec .part{background:#0d1f0d}
+  .mec .part-label{color:#4ade80}
+  .mec .ans-card{background:#0d1f0d;border:1px solid #1a2e1a}
+  .mec .ans-card h3{color:#4ade80}
+
+  .tierra .eje-label{background:#2d1f00;color:#fbbf24}
+  .tierra .part{background:#1c1300}
+  .tierra .part-label{color:#f59e0b}
+  .tierra .ans-card{background:#1c1300;border:1px solid #2d1f00}
+  .tierra .ans-card h3{color:#f59e0b}
+
+  .elec .eje-label{background:#2d1030;color:#d8b4fe}
+  .elec .part{background:#1c0a20}
+  .elec .part-label{color:#c084fc}
+  .elec .ans-card{background:#1c0a20;border:1px solid #2d1030}
+  .elec .ans-card h3{color:#c084fc}
+
+  /* SLIDE RESPUESTAS GENERAL */
+  #s-resp{background:#0f1117}
+  #s-resp h2{font-size:30px;margin-bottom:24px}
+
+  /* COMPAÑERO FICTICIO */
+  .fiction{border-radius:8px;padding:14px 18px;font-style:italic;font-size:15px;color:#cbd5e1;margin-bottom:10px;border-left:3px solid}
+  .fiction span{display:block;font-style:normal;font-size:12px;color:#64748b;margin-top:6px}
+  .ondas .fiction{background:#0a1520;border-color:#38bdf8}
+  .mec .fiction{background:#0a150a;border-color:#4ade80}
+  .tierra .fiction{background:#150e00;border-color:#f59e0b}
+  .elec .fiction{background:#120817;border-color:#c084fc}
+
+  /* NAV */
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 40px;background:#090c12;border-top:1px solid #1e293b}
+  nav button{background:#1e293b;border:none;color:#94a3b8;padding:8px 20px;border-radius:6px;font-size:14px;cursor:pointer;transition:background .15s}
+  nav button:hover{background:#334155;color:#fff}
+  nav button:disabled{opacity:.3;cursor:default}
+  .slide-counter{font-size:13px;color:#475569}
+  .eje-dots{display:flex;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#1e293b;cursor:pointer;transition:background .15s}
+  .dot.active{background:#94a3b8}
+
+  /* KEYBOARD HINT */
+  .hint{position:fixed;top:16px;right:20px;font-size:11px;color:#334155}
+</style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<div class="slide active" id="s0">
+  <div class="big">El Terremoto<br>como laboratorio</div>
+  <div class="sub">Física PAES · Ejes integrados</div>
+  <div class="context">Chile tuvo un gran terremoto. En los próximos minutos van a ser los físicos de turno: analizarán las ondas de alerta, el movimiento de los objetos en un edificio, el proceso tectónico que lo causó y el sistema eléctrico de emergencia.</div>
+  <div class="tag">Ondas · Mecánica · Tierra y Energía · Electricidad</div>
+</div>
+
+<!-- ──────────── ONDAS ──────────── -->
+<div class="slide ondas" id="s1">
+  <div class="eje-bar">
+    <span class="eje-label">Ondas</span>
+    <span class="eje-time">La alerta de tsunami</span>
+  </div>
+  <h2>¿Cuánto tiempo tenemos para evacuar?</h2>
+  <div class="parts" style="grid-template-columns:1fr 1fr;gap:16px">
+    <div class="part">
+      <div class="part-label">A — Calcular</div>
+      <p>El sismo ocurre en Atacama. La Serena está a <b>400 km</b>.<br>— Señal de radio: 3×10⁸ m/s<br>— Tsunami: 720 km/h<br><br>¿Cuánto tiempo de advertencia real tienen?</p>
+    </div>
+    <div class="part">
+      <div class="part-label">B — Representar</div>
+      <p>Dibuja una <b>línea de tiempo</b> con la llegada de cada señal. Marca la "ventana de evacuación".<br><br>¿Qué propiedad de las ondas EM explica que lleguen casi instantáneamente?</p>
+    </div>
+    <div class="part" style="grid-column:span 2">
+      <div class="part-label">C — Argumentar</div>
+      <div class="fiction">«La onda de radio viaja más rápido porque tiene mayor frecuencia que el tsunami.»<span>— Valentina</span></div>
+      <p>Identifica exactamente qué confunde Valentina y refútala con las propiedades de las ondas.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide ondas" id="s2">
+  <div class="eje-bar">
+    <span class="eje-label">Ondas</span>
+    <span class="eje-time">Extensión</span>
+  </div>
+  <h2>¿Qué pasa si la ciudad está 10× más lejos?</h2>
+  <div class="parts">
+    <div class="part">
+      <div class="part-label">D — Generalizar</div>
+      <p>Si la ciudad estuviera a <b>4.000 km</b> en vez de 400 km, ¿la ventana de evacuación cambia de forma proporcional, más que proporcional o menos?<br><br><b>Argumenta sin calcular.</b></p>
+    </div>
+  </div>
+</div>
+
+<!-- ──────────── MECÁNICA ──────────── -->
+<div class="slide mec" id="s3">
+  <div class="eje-bar">
+    <span class="eje-label">Mecánica</span>
+    <span class="eje-time">El florero y la inercia</span>
+  </div>
+  <h2>¿Por qué se caen las cosas en un sismo?</h2>
+  <div class="parts" style="grid-template-columns:1fr 1fr;gap:16px">
+    <div class="part">
+      <div class="part-label">A — Analizar</div>
+      <p>La mesa de una casa se sacude bruscamente hacia la derecha. Hay un florero pesado encima.<br><br>Si la mesa fuera de hielo (fricción cero), ¿hacia dónde se movería el florero <b>respecto al suelo</b>? ¿Y <b>respecto a la mesa</b>?</p>
+    </div>
+    <div class="part">
+      <div class="part-label">B — Representar</div>
+      <p>Como sí hay fricción, el florero se mueve <b>junto</b> con la mesa hacia la derecha. Dibuja el <b>diagrama de fuerzas</b> sobre el florero.<br><br>¿Qué fuerza específica lo empuja a la derecha?</p>
+    </div>
+    <div class="part" style="grid-column:span 2">
+      <div class="part-label">C — Argumentar</div>
+      <div class="fiction">«En un sismo hay una fuerza invisible que empuja al florero hacia la izquierda, por eso se cae de la mesa.»<span>— Tomás</span></div>
+      <p>Usa la <b>Primera Ley de Newton (Inercia)</b> para explicarle a Tomás por qué esa fuerza no existe.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide mec" id="s4">
+  <div class="eje-bar">
+    <span class="eje-label">Mecánica</span>
+    <span class="eje-time">Extensión</span>
+  </div>
+  <h2>¿Importa qué tan pesado es el florero?</h2>
+  <div class="parts">
+    <div class="part">
+      <div class="part-label">D — Generalizar</div>
+      <p>Si el florero tuviera el <b>doble de masa</b>, ¿sería más fácil o más difícil que resbale sobre la mesa durante el sismo?<br><br><i>(Pista: Piensa de qué depende la fuerza de roce máximo vs. la fuerza necesaria para acelerarlo con F=ma).</i><br><br><b>Argumenta conceptualmente.</b></p>
+    </div>
+  </div>
+</div>
+
+<!-- ──────────── TIERRA ──────────── -->
+<div class="slide tierra" id="s5">
+  <div class="eje-bar">
+    <span class="eje-label">Tierra y Energía</span>
+    <span class="eje-time">Las placas y la energía liberada</span>
+  </div>
+  <h2>¿Por qué Chile tiene tantos terremotos?</h2>
+  <div class="parts" style="grid-template-columns:1fr 1fr;gap:16px">
+    <div class="part">
+      <div class="part-label">A — Analizar</div>
+      <p>La placa de Nazca se hunde bajo Sudamérica a <b>7 cm/año</b>. Ordena de mayor a menor en duración de tiempo:<br><br>A) Acumulación de tensión hasta el próximo sismo.<br>B) Duración del sismo en sí.<br>C) Propagación de la onda hasta Santiago.</p>
+    </div>
+    <div class="part">
+      <div class="part-label">B — Representar</div>
+      <p>Dibuja un <b>corte transversal</b> de las placas. Señala: dirección de movimiento, zona de contacto/tensión, y qué tipo de relieve genera en el mar y en la tierra.</p>
+    </div>
+    <div class="part" style="grid-column:span 2">
+      <div class="part-label">C — Argumentar</div>
+      <div class="fiction">«Chile tiene terremotos porque las placas se separan. Al alejarse, liberan energía como un resorte que se suelta.»<span>— Felipe</span></div>
+      <p>Felipe mezcla dos tipos de bordes. Corrígelo y explica el mecanismo real de nuestro país.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide tierra" id="s6">
+  <div class="eje-bar">
+    <span class="eje-label">Tierra y Energía</span>
+    <span class="eje-time">Extensión</span>
+  </div>
+  <h2>¿Doble velocidad = doble peligro?</h2>
+  <div class="parts">
+    <div class="part">
+      <div class="part-label">D — Generalizar</div>
+      <p>Si la subducción fuera a <b>14 cm/año</b> (el doble de rápido), ¿esperarías terremotos más frecuentes, más intensos, o ambos?<br><br>¿Existe un límite a esta lógica?</p>
+    </div>
+  </div>
+</div>
+
+<!-- ──────────── ELECTRICIDAD ──────────── -->
+<div class="slide elec" id="s7">
+  <div class="eje-bar">
+    <span class="eje-label">Electricidad</span>
+    <span class="eje-time">El generador de emergencia</span>
+  </div>
+  <h2>¿Se quema el fusible del hospital?</h2>
+  <div class="parts" style="grid-template-columns:1fr 1fr;gap:16px">
+    <div class="part">
+      <div class="part-label">A — Calcular</div>
+      <p>Generador: <b>220 V</b>, fusible de <b>15 A</b>. Se conectan en paralelo:<br>— 3 ventiladores × 400 W cada uno<br>— Iluminación pabellón: 800 W total<br>— Monitor cardíaco: 200 W<br><br>¿El sistema funciona sin quemar el fusible?</p>
+    </div>
+    <div class="part">
+      <div class="part-label">B — Representar</div>
+      <p>Dibuja el <b>diagrama del circuito</b> en paralelo. Indica el voltaje en cada rama, la corriente por rama y la corriente total.</p>
+    </div>
+    <div class="part" style="grid-column:span 2">
+      <div class="part-label">C — Argumentar</div>
+      <div class="fiction">«Si agregamos más equipos en paralelo, la corriente se divide entre más ramas, entonces la corriente total que sale del generador disminuye.»<span>— Daniela</span></div>
+      <p>¿Qué confunde Daniela sobre los paralelos? Refuta usando Ley de Ohm / Kirchhoff.</p>
+    </div>
+  </div>
+</div>
+
+<div class="slide elec" id="s8">
+  <div class="eje-bar">
+    <span class="eje-label">Electricidad</span>
+    <span class="eje-time">Extensión</span>
+  </div>
+  <h2>¿Por qué no usan circuito en serie?</h2>
+  <div class="parts">
+    <div class="part">
+      <div class="part-label">D — Generalizar</div>
+      <p>Si todos los equipos estuvieran en <b>serie</b> en vez de paralelo:<br>¿Qué pasaría con el voltaje que recibe cada equipo? ¿Qué implicaría para un paciente si uno de los focos falla?<br><br>Argumenta conceptualmente por qué es vital el paralelo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ──────────── RESPUESTAS ──────────── -->
+<div class="slide" id="s-resp">
+  <h2>Respuestas clave</h2>
+  <div class="answers-grid">
+
+    <div class="ans-card ondas">
+      <h3>Ondas</h3>
+      <ul>
+        <li><b>Ventana:</b> La radio llega en ~0,001 s (instantáneo), el tsunami demora ~33 min → <b>~33 min de advertencia</b> real.</li>
+        <li><b>Valentina:</b> Falso. La velocidad de una onda no depende de su frecuencia, depende <b>exclusivamente de su medio y tipo</b>.</li>
+        <li><b>D:</b> Ventana crece <b>proporcionalmente</b>. El tiempo de tsunami se multiplica por 10 (~333 min) y la radio sigue siendo ≈ 0.</li>
+      </ul>
+    </div>
+
+    <div class="ans-card mec">
+      <h3>Mecánica</h3>
+      <ul>
+        <li><b>A (Hielo):</b> Respecto al suelo, el florero se queda <b>quieto</b>. Respecto a la mesa, parece resbalar a la izquierda.</li>
+        <li><b>B (Fuerzas):</b> Peso (↓), Normal (↑) y <b>Roce estático (→)</b> a favor del movimiento de la mesa. El roce es lo único que lo arrastra.</li>
+        <li><b>Tomás:</b> Falso. No hay fuerza hacia atrás. Por <b>Inercia</b> el objeto tiende a quedarse en reposo; es la mesa la que huye bajo él.</li>
+        <li><b>D:</b> <b>Igual de fácil</b>. Si duplicas la masa, necesitas el doble de fuerza (F=ma), pero el roce máximo también te otorga el doble (mu mg). Se anula la masa.</li>
+      </ul>
+    </div>
+
+    <div class="ans-card tierra">
+      <h3>Tierra y Energía</h3>
+      <ul>
+        <li><b>Orden:</b> A (décadas/siglos) >> C (minutos) >> B (segundos). Es un borde <b>convergente / subducción</b>.</li>
+        <li><b>Felipe:</b> Confunde convergente con divergente. Las placas no se alejan, se <b>comprimen y hunden</b>, acumulando tensión elástica hasta romperse.</li>
+        <li><b>D:</b> Más <b>frecuentes</b>. Acumularían tensión al doble de velocidad. Hay un límite estructural: la roca se romperá igual cuando alcance su tope elástico.</li>
+      </ul>
+    </div>
+
+    <div class="ans-card elec">
+      <h3>Electricidad</h3>
+      <ul>
+        <li><b>Fusible:</b> P_total = 1200+800+200 = 2200 W. I = 2200/220 = <b>10 A</b>. Como 10 A < 15 A, <b>no se quema</b>.</li>
+        <li><b>Daniela:</b> Falso. Al agregar ramas paralelas, disminuye la resistencia equivalente del circuito, por ende <b>aumenta</b> la corriente total que sale de la fuente.</li>
+        <li><b>D:</b> En serie, el voltaje se reparte (no funcionarían a su potencia) y si un equipo se apaga (circuito abierto), se apagan todos (fatal para un ventilador).</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<nav>
+  <button id="btn-prev" onclick="move(-1)" disabled>← Anterior</button>
+  <div style="display:flex;align-items:center;gap:20px">
+    <div class="eje-dots" id="dots"></div>
+    <span class="slide-counter" id="counter">1 / 10</span>
+  </div>
+  <button id="btn-next" onclick="move(1)">Siguiente →</button>
+</nav>
+
+<div class="hint">← → para navegar</div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const total=slides.length;
+let cur=0;
+
+const dotsEl=document.getElementById('dots');
+for(let i=0;i<total;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=()=>go(i);
+  dotsEl.appendChild(d);
+}
+
+function go(n){
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('active');
+  cur=Math.max(0,Math.min(n,total-1));
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('active');
+  document.getElementById('counter').textContent=(cur+1)+' / '+total;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===total-1;
+}
+function move(d){go(cur+d)}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')move(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')move(-1);
+});
+</script>
+</body>
+</html>
